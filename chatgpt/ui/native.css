@@ -1,0 +1,109 @@
+.native-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.native-control {
+  display: inline-flex;
+  min-height: 29px;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 99px;
+  background: #e7ece1;
+  color: #46583e;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.native-control:hover { background: #dce7d7; }
+.native-game-menu { position: relative; }
+.native-game-menu > summary { list-style: none; }
+.native-game-menu > summary::-webkit-details-marker { display: none; }
+.native-game-options {
+  position: absolute;
+  z-index: 25;
+  top: calc(100% + 6px);
+  left: 0;
+  display: grid;
+  min-width: 152px;
+  padding: 5px;
+  border: 1px solid #e1e5d9;
+  border-radius: 12px;
+  background: #fffefa;
+  box-shadow: 0 8px 20px #2933221c;
+}
+.native-game-options button {
+  padding: 6px 8px;
+  border-radius: 7px;
+  text-align: left;
+  font-size: 12px;
+}
+.native-game-options button:hover, .native-game-options button[aria-current] { background: #e7ece1; }
+.native-playbar {
+  position: sticky;
+  z-index: 30;
+  top: 0;
+  display: flex;
+  min-height: 43px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 16px;
+  border-bottom: 1px solid #e5e6db;
+  background: #faf9f6;
+}
+.native-playbar .native-game-options { right: 0; left: auto; }
+.native-notice {
+  margin: 0;
+  padding: 6px 16px;
+  background: #f8edcc;
+  color: #554538;
+  font-size: 12px;
+}
+.arcade-studio, .arcade-studio .studio-stage { min-width: 0; }
+.native-app[data-mode="inline"] .chat-home, .native-app[data-mode="pip"] .chat-home,
+.native-app[data-mode="inline"] .studio-canvas, .native-app[data-mode="pip"] .studio-canvas {
+  min-height: 0;
+}
+.native-app[data-mode="inline"] .chat-home, .native-app[data-mode="pip"] .chat-home { display: block; }
+.native-app[data-mode="inline"] .chat-sidebar, .native-app[data-mode="pip"] .chat-sidebar,
+.native-app[data-mode="inline"] .chat-mobile-menu, .native-app[data-mode="pip"] .chat-mobile-menu {
+  display: none;
+}
+.native-app[data-mode="inline"] .chat-workspace, .native-app[data-mode="pip"] .chat-workspace {
+  min-height: 0;
+}
+.native-app[data-mode="inline"] .chat-main-body, .native-app[data-mode="pip"] .chat-main-body {
+  min-height: 0;
+  padding-top: 22px;
+  padding-bottom: 15px;
+}
+.native-app[data-mode="pip"] .chat-composer, .native-app[data-mode="pip"] .chat-prompt-meta,
+.native-app[data-mode="pip"] .chat-suggestion-row, .native-app[data-mode="pip"] .chat-footer {
+  display: none;
+}
+.native-app[data-mode="pip"] .build-sidebar, .native-app[data-mode="pip"] .payoff-sidebar,
+.native-app[data-mode="pip"] .ingredient-progress {
+  display: none;
+}
+.native-app[data-mode="pip"] .studio-stage { min-height: 0; padding: 9px 12px 15px; }
+.native-app[data-mode="pip"] .ingredients-card {
+  border-radius: 17px;
+  padding: 12px;
+  box-shadow: 3px 4px 0 #191919;
+}
+.native-app[data-mode="pip"] .boat-river { min-height: 0; height: 156px; }
+.native-app[data-mode="pip"] .assembly-section { padding: 12px; }
+.native-app[data-mode="pip"] .assembly-intro h1 { font-size: 24px; }
+.native-app[data-mode="pip"] .chat-header { flex-wrap: wrap; row-gap: 6px; }
+.native-app[data-mode="pip"] .chat-header-left { padding-right: 30px; }
+.native-app[data-mode="pip"] .native-playbar { padding-right: 36px; }
+.native-app[data-mode="pip"] .native-playbar > strong { display: none; }
+@media (max-width: 760px) {
+  .arcade-sidebar { display: none; }
+  .native-app .chat-header-right { flex-wrap: wrap; justify-content: flex-end; }
+}

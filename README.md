@@ -1,36 +1,40 @@
-# Catche
+# Catche for ChatGPT
 
-Catche adds a small arcade to the web versions of ChatGPT, Claude, and Gemini. Open the floating Catche button whenever you want a quick game. When Catche detects a reply starting or ending, it updates the launcher and the arcade. Enable **Open when a reply starts** if you want the arcade to open automatically while you stay focused in the chat.
+Catche is a native MCP app for ChatGPT. Open the arcade in chat, or use **Full screen** to see the full playground from the Figma Make export. **Float in chat** keeps the active game in ChatGPT’s picture-in-picture window on supported devices.
 
-- **Cat Dash** is a three-lane cat runner. Use the arrow keys or on-screen controls to dodge crates, jump, and collect stars.
-- **Pocket Quiz** serves five multiple-choice questions from [Open Trivia DB](https://opentdb.com/api_config.php), with a bundled question pack for offline play, errors, and rate limits. Online questions are licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-- **Star Wheel** offers stars, another spin, or a shortcut into one of the games.
+The original Figma React screens, CSS, Pip artwork, mascot shop, Little River Run, and Block Playground live in `chatgpt/ui/`. The **Games** menu also offers Cat Dash, Pocket Quiz, and Star Wheel. The last screen of the original block game previews the sample dashboard you arranged.
 
-The arcade uses the original Figma Make export’s Pip artwork, color palette, and mascot shop. Open **Shop** to equip Pip or Sprout, or spend stars on the other mascots and accessories.
+## Run locally
 
-## Install in Chrome or Edge
-
-1. Download and extract the ZIP from the [Catche releases page](https://github.com/FatimaSaadat17/catche/releases/latest).
-2. Open `chrome://extensions` in Chrome (119+) or `edge://extensions` in Edge and turn on **Developer mode**.
-3. Select **Load unpacked** and choose the extracted folder containing `manifest.json`.
-4. Reload an open [ChatGPT](https://chatgpt.com/), [Claude](https://claude.ai/), or [Gemini](https://gemini.google.com/app) tab. Select **Catche** in the bottom right or pin and use its toolbar button.
-
-Catche is a Chromium extension for the desktop websites. The launcher works independently of reply detection. Detection looks for each site's visible stop control, so website changes and some languages can affect the status indicator.
-
-## Build and test
-
-Run these commands with Node.js 22+.
+Use Node.js 22 or later.
 
 ```sh
 npm ci
-npm test
-npx playwright install chromium
-npm run test:e2e
-npm run package
+npm start
 ```
 
-`npm run build` creates the unpacked extension in `dist/`. The package command also requires `zip` and writes a versioned archive to `artifacts/`. The browser suite loads the actual extension in a fresh Chromium profile and exercises the three chat integrations against controlled pages. Run `CATCHE_LIVE=1 npm run test:e2e` to include the public Gemini page and live trivia service.
+Open http://127.0.0.1:8787 to preview the playground. The same server exposes the MCP app at `/mcp` and a readiness check at `/healthz`. Set `HOST=0.0.0.0` when your hosting platform requires it, and use its `PORT` and HTTPS configuration. A deployment should build with `npm ci && npm run build` and start with `node chatgpt/server.mjs`.
+
+## Connect in ChatGPT
+
+1. Run the server behind HTTPS or a supported development tunnel.
+2. Open **ChatGPT → Plugins → + → Add custom MCP server**. Enter **Catche** and your server’s HTTPS URL ending in `/mcp`. The arcade uses no login.
+3. Create and install the plugin. In a new chat, select **@Catche** and ask **Open Catche** or **Play Cat Dash**. Select **Float in chat** on the widget to play while the conversation continues.
+
+The app opens when invoked or launched from its entrypoint. Start it before sending the prompt you want to play alongside. ChatGPT manages the conversation and the availability of picture-in-picture. [OpenAI connection guide](https://developers.openai.com/plugins/deploy/connect-chatgpt)
+
+## Test
+
+```sh
+npm test
+npx playwright install chromium
+npm run test:chatgpt
+```
+
+The native suite tests the Streamable HTTP MCP endpoint, loads its actual widget in Chromium, and exercises display-mode changes and message delivery through a test host. Run `CATCHE_MCP_ORIGIN=https://your-deployment.example node --test tests/chatgpt.test.mjs` to check a deployed MCP endpoint.
 
 ## Privacy
 
-Reply detection checks whether a supported site's stop button is visible. Catche does not read, store, or send chat prompts or responses. Star totals, the best dash score, the auto-open setting, and the mascot wardrobe are stored locally through browser extension storage. Starting a quiz sends a request to Open Trivia DB for five questions. The request includes the quiz settings and standard connection information such as the IP address, with no account or chat data attached.
+Catche sends a composer prompt to ChatGPT only if you submit it from the widget. The app server does not receive your prompts or replies. Mascot unlocks and coins are kept in widget or browser storage. The quiz server requests question sets from [Open Trivia DB](https://opentdb.com/api_config.php), with an offline pack for outages or rate limits. Live trivia data is available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+The earlier browser extension is available in the [1.1.0 release](https://github.com/FatimaSaadat17/catche/releases/tag/v1.1.0). Its build and tests use `npm run build:extension` and `npm run test:e2e`.
