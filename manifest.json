@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Catche",
+  "version": "1.0.0",
+  "description": "Play a quick cat arcade game while ChatGPT, Claude, or Gemini replies.",
+  "minimum_chrome_version": "119",
+  "permissions": ["storage"],
+  "host_permissions": ["https://opentdb.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "Toggle Catche arcade",
+    "default_icon": { "16": "icons/cat-16.png", "32": "icons/cat-32.png" }
+  },
+  "icons": {
+    "16": "icons/cat-16.png",
+    "32": "icons/cat-32.png",
+    "48": "icons/cat-48.png",
+    "128": "icons/cat-128.png"
+  },
+  "content_scripts": [{
+    "matches": ["https://chatgpt.com/*", "https://claude.ai/*", "https://gemini.google.com/*"],
+    "js": ["content.js"],
+    "run_at": "document_idle"
+  }]
+}
