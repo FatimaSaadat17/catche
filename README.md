@@ -6,6 +6,8 @@ Catche adds a small arcade to the web versions of ChatGPT, Claude, and Gemini. O
 - **Pocket Quiz** serves five multiple-choice questions from [Open Trivia DB](https://opentdb.com/api_config.php), with a bundled question pack for offline play, errors, and rate limits. Online questions are licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - **Star Wheel** offers stars, another spin, or a shortcut into one of the games.
 
+The arcade uses the original Figma Make export’s Pip artwork, color palette, and mascot shop. Open **Shop** to equip Pip or Sprout, or spend stars on the other mascots and accessories.
+
 ## Install in Chrome or Edge
 
 1. Download and extract the ZIP from the [Catche releases page](https://github.com/FatimaSaadat17/catche/releases/latest).
@@ -31,4 +33,4 @@ npm run package
 
 ## Privacy
 
-Reply detection checks whether a supported site's stop button is visible. Catche does not read, store, or send chat prompts or responses. Star totals, the best dash score, and the auto-open setting are stored locally through browser extension storage. Starting a quiz sends a request to Open Trivia DB for five questions. The request includes the quiz settings and standard connection information such as the IP address, with no account or chat data attached.
+Reply detection checks whether a supported site's stop button is visible. Catche does not read, store, or send chat prompts or responses. Star totals, the best dash score, the auto-open setting, and the mascot wardrobe are stored locally through browser extension storage. Starting a quiz sends a request to Open Trivia DB for five questions. The request includes the quiz settings and standard connection information such as the IP address, with no account or chat data attached.

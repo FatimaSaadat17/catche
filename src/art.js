@@ -63,16 +63,6 @@ function cat(ctx, x, y, scale, stride = 0) {
   ctx.restore();
 }
 
-export function drawMascot(canvas) {
-  const ctx = canvas.getContext('2d');
-  ellipse(ctx, '#e0e9d3', 64, 65, 46);
-  ellipse(ctx, '#c9d6bc', 64, 91, 27, 5);
-  cat(ctx, 61, 91, 1.25);
-  sparkle(ctx, 105, 31, 10, '#b48139');
-  sparkle(ctx, 26, 37, 5, '#fff9e5');
-  sparkle(ctx, 98, 86, 5, '#fff9e5');
-}
-
 const WIDTH = 320;
 const HEIGHT = 210;
 const HORIZON = 71;

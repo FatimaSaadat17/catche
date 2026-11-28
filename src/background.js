@@ -1,19 +1,36 @@
-import { HOSTS, STORAGE_KEY, TRIVIA_URL, recordResult } from './protocol.js';
+import { HOSTS, STORAGE_KEY, TRIVIA_URL, readStats, recordResult } from './protocol.js';
 import { offlineQuiz, parseTrivia } from './trivia.js';
+import { readWardrobe, selectItem } from './wardrobe.js';
 
 let writes = Promise.resolve();
 let lastTriviaRequest = -Infinity;
 let triviaInFlight;
 
-function saveResult(result) {
+function updateStats(update) {
   const write = writes.then(async () => {
-    const stored = await chrome.storage.local.get(STORAGE_KEY);
-    const stats = recordResult(stored[STORAGE_KEY], result);
-    await chrome.storage.local.set({ [STORAGE_KEY]: stats });
+    const { [STORAGE_KEY]: stored } = await chrome.storage.local.get(STORAGE_KEY);
+    const previous = { ...readStats(stored), wardrobe: readWardrobe(stored?.wardrobe) };
+    const stats = update(previous);
+    if (stats !== previous) await chrome.storage.local.set({ [STORAGE_KEY]: stats });
     return stats;
   });
   writes = write.catch(() => {});
   return write;
+}
+
+function saveResult(result) {
+  return updateStats((previous) => ({
+    ...recordResult(previous, result),
+    wardrobe: previous.wardrobe,
+  }));
+}
+
+function equipItem(id) {
+  return updateStats((previous) => {
+    const selection = selectItem(previous.wardrobe, id, previous.stars);
+    if (!selection) return previous;
+    return { ...previous, stars: previous.stars - selection.cost, wardrobe: selection.wardrobe };
+  });
 }
 
 async function fetchTrivia() {
@@ -55,6 +72,9 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       break;
     case 'catche:result':
       result = saveResult(message.result);
+      break;
+    case 'catche:equip':
+      result = equipItem(message.item);
       break;
     default:
       return;

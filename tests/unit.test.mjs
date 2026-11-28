@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { readStats, recordResult } from '../src/protocol.js';
 import { advanceRun, moveCat, newRun, runScore } from '../src/runner.js';
 import { offlineQuiz, parseTrivia } from '../src/trivia.js';
+import { readWardrobe, selectItem } from '../src/wardrobe.js';
 import { nextSpin, PRIZES } from '../src/wheel.js';
 
 test('stored totals tolerate older data and retain the best run', () => {
@@ -10,6 +11,21 @@ test('stored totals tolerate older data and retain the best run', () => {
   assert.deepEqual(recordResult({ stars: 9, bestRun: 88 }, { stars: 5, bestRun: 70 }), { stars: 14, bestRun: 88 });
   assert.deepEqual(recordResult(undefined, { bestRun: 100 }), { stars: 0, bestRun: 100 });
   assert.throws(() => recordResult(undefined, { stars: 101 }), /Invalid game result/);
+});
+
+test('wardrobe preserves valid unlocks, migrates a missing wardrobe, and charges once per item', () => {
+  const defaults = { owned: ['pip', 'sprout', 'none'], mascot: 'pip', accessory: 'none' };
+  assert.deepEqual(readWardrobe(undefined), defaults);
+  assert.deepEqual(readWardrobe({ owned: ['cap', 'cap', 'constructor'], mascot: 'cap', accessory: 'cap' }),
+    { ...defaults, owned: [...defaults.owned, 'cap'], accessory: 'cap' });
+  assert.equal(selectItem(defaults, 'cap', 5), null);
+  const first = selectItem(defaults, 'cap', 6);
+  assert.equal(first.cost, 6);
+  assert.equal(first.wardrobe.accessory, 'cap');
+  const free = selectItem(first.wardrobe, 'none', 0);
+  assert.equal(free.cost, 0);
+  assert.deepEqual(selectItem(free.wardrobe, 'cap', 0), { ...first, cost: 0 });
+  assert.throws(() => selectItem(defaults, 'constructor', 100), /Invalid shop item/);
 });
 
 test('runner clamps lane movement and stops when a crate hits the cat', () => {

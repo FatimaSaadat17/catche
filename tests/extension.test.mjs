@@ -188,7 +188,7 @@ test('quiz calls Open Trivia DB through the worker, saves stars across tabs and 
       }
       await page.getByText('You got 5 out of 5!').waitFor();
       await page.waitForFunction(() => document.querySelector('catche-arcade').shadowRoot
-        .querySelector('.balance').getAttribute('aria-label') === '5 stars');
+        .querySelector('.balance').getAttribute('aria-label') === 'Open mascot shop, 5 stars');
     });
 
     // Ensure this exercises a failed request after the API's minimum five-second interval.
@@ -200,7 +200,7 @@ test('quiz calls Open Trivia DB through the worker, saves stars across tabs and 
     });
     await withPage(providers[2], async (page) => {
       await gameLauncher(page).click();
-      assert.equal(await page.locator('.balance').getAttribute('aria-label'), '5 stars');
+      assert.equal(await page.locator('.balance').getAttribute('aria-label'), 'Open mascot shop, 5 stars');
       await page.getByRole('button', { name: /Pocket Quiz/ }).click();
       await page.getByText('Offline question pack', { exact: true }).waitFor();
       assert.equal(await page.locator('.quiz-options button').count(), 4);
@@ -227,6 +227,49 @@ test('Star Wheel resolves a spin and permits another', async () => {
     const secondAngle = await page.locator('.wheel').evaluate((wheel) => wheel.style.transform);
     assert.notEqual(firstAngle, secondAngle);
   });
+});
+
+test('the Figma mascot shop preserves existing stars, equips accessories and syncs to another tab', async () => {
+  const beforeShop = await worker.evaluate(async () => {
+    const { catcheStats } = await chrome.storage.local.get('catcheStats');
+    await chrome.storage.local.set({ catcheStats: { stars: 8, bestRun: 37 } });
+    return catcheStats;
+  });
+  try {
+    await withPage(providers[0], async (page) => {
+      await gameLauncher(page).click();
+      await page.getByRole('heading', { name: 'Pip’s in your corner.' }).waitFor();
+      assert.equal(await page.getByText('Best dash 37').count(), 1);
+      await page.getByRole('button', { name: 'Open mascot shop, 8 stars' }).click();
+      await page.getByRole('heading', { name: 'Mascot shop' }).waitFor();
+      assert.equal(await page.getByRole('button', { name: 'Unlock Mochi for 15 stars' }).isDisabled(), true);
+      await page.getByRole('button', { name: 'Little extras' }).click();
+      await page.getByRole('button', { name: 'Unlock Day-off cap for 6 stars' }).click();
+      await page.getByText('Day-off cap equipped.').waitFor();
+      await page.getByRole('button', { name: 'Open mascot shop, 2 stars' }).waitFor();
+
+      await withPage(providers[1], async (secondTab) => {
+        await gameLauncher(secondTab).click();
+        await secondTab.getByRole('button', { name: 'Open mascot shop, 2 stars' }).click();
+        await secondTab.getByText('Wearing Day-off cap').waitFor();
+        await secondTab.getByRole('button', { name: 'Equip Sprout' }).click();
+        await secondTab.getByText('Sprout equipped.').waitFor();
+      });
+
+      await page.keyboard.press('Escape');
+      await page.getByRole('heading', { name: 'Sprout’s in your corner.' }).waitFor();
+      assert.equal(await page.locator('.hero-portrait .mascot-art').isVisible(), true);
+      await page.getByRole('button', { name: /Cat Dash/ }).click();
+      await page.getByRole('button', { name: 'Open mascot shop, 2 stars' }).click();
+      await page.getByRole('button', { name: 'Back to arcade' }).click();
+      await page.getByRole('button', { name: 'Start run' }).waitFor();
+    }, { width: 340, height: 510 });
+  } finally {
+    await worker.evaluate(async (stats) => {
+      if (stats) await chrome.storage.local.set({ catcheStats: stats });
+      else await chrome.storage.local.remove('catcheStats');
+    }, beforeShop);
+  }
 });
 
 test('unrelated origins get no overlay', async () => {

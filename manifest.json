@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Catche",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Play a quick cat arcade game while ChatGPT, Claude, or Gemini replies.",
   "minimum_chrome_version": "119",
   "permissions": ["storage"],
